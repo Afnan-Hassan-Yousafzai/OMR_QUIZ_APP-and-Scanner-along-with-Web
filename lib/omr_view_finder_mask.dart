@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 class OMRViewfinderMask extends StatelessWidget {
   final Size screenSize;
   const OMRViewfinderMask({super.key, required this.screenSize});

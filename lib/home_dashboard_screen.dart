@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:omr_app/mobile_auth_screen.dart';
 import 'omr_scanner_screen.dart'; 
+import 'omr_scanner_screen_16q.dart'; // 🚨 NAYI FILE IMPORT KI HAI
 import 'create_quiz_screen.dart';
 
 class OMRDashboardScreen extends StatefulWidget {
@@ -17,7 +18,6 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
   final Color primaryBrown = const Color(0xFF8D6E63); 
   final Color darkBrown = const Color(0xFF4E342E); 
 
-  // 🚨 NAYA CLOUD DELETE LOGIC
   Future<void> _deleteCloudQuiz(String quizId) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
@@ -32,7 +32,7 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
           
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: const Text("Quiz deleted permanently!"), backgroundColor: darkBrown) // Theme color
+          SnackBar(content: const Text("Quiz deleted permanently!"), backgroundColor: darkBrown)
         );
       }
     } catch (e) {
@@ -40,7 +40,6 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
     }
   }
 
-  // Delete Confirmation Alert Box UI
   void _showDeleteConfirmation(String quizId, String quizTitle) {
     showDialog(
       context: context,
@@ -55,14 +54,13 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
               Navigator.pop(context);
               _deleteCloudQuiz(quizId);
             },
-            child: Text("DELETE", style: TextStyle(color: darkBrown, fontWeight: FontWeight.bold)), // Theme color instead of Red
+            child: Text("DELETE", style: TextStyle(color: darkBrown, fontWeight: FontWeight.bold)), 
           ),
         ],
       ),
     );
   }
 
-  // Offline / No Data UI Widget
   Widget _buildOfflineOrEmptyUI(String message) {
     return Container(
       width: double.infinity,
@@ -82,10 +80,7 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Firebase Auth ka current user nikalen
     final user = FirebaseAuth.instance.currentUser;
-
-    // 2. Agar naam hai toh wo dikhao, nahi toh email ka pehla part nikal lo
     String userName = user?.displayName ?? 
     (user?.email != null ? user!.email!.split('@')[0] : "Professor");
 
@@ -97,9 +92,8 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
         title: Text("OMR LAB", style: TextStyle(color: darkBrown, fontWeight: FontWeight.bold, fontSize: 24, letterSpacing: 1.2)),
         centerTitle: false,
         actions: [
-          // Theme colored Logout Button
           IconButton(
-            icon: Icon(Icons.logout_rounded, color: darkBrown, size: 28), // Changed to darkBrown
+            icon: Icon(Icons.logout_rounded, color: darkBrown, size: 28),
             tooltip: 'Logout',
             onPressed: () async {
               await FirebaseAuth.instance.signOut();
@@ -122,21 +116,30 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
               Text("Welcome back, $userName!", style: TextStyle(color: primaryBrown, fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Text("What would you like to do today?", style: TextStyle(color: darkBrown, fontSize: 28, fontWeight: FontWeight.bold, height: 1.2)),
-              const SizedBox(height: 30),
+              const SizedBox(height: 25),
 
+              // 1. 40-Q SCANNER BUTTON
               _buildDashboardCard(
-                context, title: "Scan OMR Sheets", subtitle: "Grade physical papers instantly", icon: Icons.document_scanner_rounded, color: primaryBrown,
+                context, title: "Scan 40-Q Paper", subtitle: "Grade standard 40 MCQs", icon: Icons.document_scanner_rounded, color: primaryBrown,
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const OMRScannerScreen())),
               ),
-              const SizedBox(height: 15),
+              const SizedBox(height: 12),
 
+              // 🚨 2. NEW: 16-Q SCANNER BUTTON
               _buildDashboardCard(
-                context, title: "Create New Quiz", subtitle: "Generate 40-Question OMR Templates", icon: Icons.edit_document, color: darkBrown,
+                context, title: "Scan 16-Q Paper", subtitle: "Grade Part-I & Part-II (16 MCQs)", icon: Icons.center_focus_strong_rounded, color: Colors.orange.shade700,
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const OMRScannerScreen16Q())),
+              ),
+              const SizedBox(height: 12),
+
+              // 3. CREATE QUIZ BUTTON
+              _buildDashboardCard(
+                context, title: "Create New Quiz", subtitle: "Generate OMR Templates", icon: Icons.edit_document, color: darkBrown,
                 onTap: () async {
                   await Navigator.push(context, MaterialPageRoute(builder: (context) => const CreateQuizScreen()));
                 },
               ),
-              const SizedBox(height: 25),
+              const SizedBox(height: 20),
 
               Row(
                 children: [
@@ -147,36 +150,23 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
               ),
               const SizedBox(height: 10),
               
-              // 🚨 NAYA CLOUD STREAM BUILDER
               Expanded(
                 child: user == null 
                   ? _buildOfflineOrEmptyUI("Please login to sync your data.")
                   : StreamBuilder<QuerySnapshot>(
-                      stream: FirebaseFirestore.instance
-                          .collection('users')
-                          .doc(user.uid)
-                          .collection('quizzes')
-                          // Naye quizzes upar dikhane ke liye (agar 'created_at' field ho toh uncomment kar lein)
-                          // .orderBy('created_at', descending: true) 
-                          .snapshots(),
+                      stream: FirebaseFirestore.instance.collection('users').doc(user.uid).collection('quizzes').snapshots(),
                       builder: (context, snapshot) {
-                        // Agar internet connection mein masla ho
                         if (snapshot.hasError) {
                           return _buildOfflineOrEmptyUI("Connection error.\nPlease check your internet to sync data.");
                         }
-
-                        // Loading state
                         if (snapshot.connectionState == ConnectionState.waiting) {
                           return const Center(child: CircularProgressIndicator());
                         }
-
-                        // Agar data khali ho
                         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                           return _buildOfflineOrEmptyUI("No quizzes found in the cloud.\nCreate one from the web or app to sync.");
                         }
 
                         final docs = snapshot.data!.docs;
-
                         return ListView.builder(
                           itemCount: docs.length,
                           itemBuilder: (context, index) {
@@ -198,7 +188,6 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    // Theme colored Delete Icon
                                     IconButton(
                                       icon: Icon(Icons.delete_outline, color: primaryBrown, size: 22),
                                       onPressed: () => _showDeleteConfirmation(quizId, title),
@@ -207,14 +196,8 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
                                   ],
                                 ),
                                 onTap: () {
-                                          // Quiz par click karne se wo details/edit mode mein khul jayega
-                                          Navigator.push(
-                                            context, 
-                                            MaterialPageRoute(
-                                              builder: (context) => CreateQuizScreen(initialQuizData: data),
-                                            ),
-                                          );
-                                        },
+                                  Navigator.push(context, MaterialPageRoute(builder: (context) => CreateQuizScreen(initialQuizData: data)));
+                                },
                               ),
                             );
                           },
@@ -231,25 +214,25 @@ class _OMRDashboardScreenState extends State<OMRDashboardScreen> {
 
   Widget _buildDashboardCard(BuildContext context, {required String title, required String subtitle, required IconData icon, required Color color, required VoidCallback onTap}) {
     return InkWell(
-      onTap: onTap, borderRadius: BorderRadius.circular(24),
+      onTap: onTap, borderRadius: BorderRadius.circular(20),
       child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: color.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, 5))], border: Border.all(color: color.withOpacity(0.05))),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: color.withOpacity(0.1), blurRadius: 20, offset: const Offset(0, 5))], border: Border.all(color: color.withOpacity(0.05))),
         child: Row(
           children: [
-            Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle), child: Icon(icon, color: color, size: 28)),
+            Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle), child: Icon(icon, color: color, size: 26)),
             const SizedBox(width: 15),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 4),
+                  Text(title, style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 2),
                   Text(subtitle, style: TextStyle(color: color.withOpacity(0.7), fontSize: 12, height: 1.4)),
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_ios_rounded, color: color.withOpacity(0.4), size: 18),
+            Icon(Icons.arrow_forward_ios_rounded, color: color.withOpacity(0.4), size: 16),
           ],
         ),
       ),

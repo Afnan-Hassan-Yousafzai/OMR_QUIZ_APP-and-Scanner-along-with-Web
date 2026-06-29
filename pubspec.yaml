@@ -42,6 +42,7 @@ dependencies:
   share_plus:  
   file_picker: ^8.0.3  
   image: 
+
   
   # --- API & State Management (Web + Mobile) ---
   http: 
@@ -59,6 +60,7 @@ dependencies:
   firebase_auth: ^5.1.1
   cloud_firestore: ^5.0.2
   google_sign_in: ^6.2.1
+  universal_html: ^2.3.0
 
 dev_dependencies:
   flutter_test:

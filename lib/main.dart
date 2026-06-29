@@ -8,7 +8,7 @@ import 'package:omr_app/splash_screen.dart';
 import 'landing_page_screen.dart'; 
 import 'web_dashboard_screen.dart';
 import 'home_dashboard_screen.dart'; // Mobile Dashboard (jahan humne StreamBuilder lagaya tha)
-import 'mobile_auth_screen.dart';    // Mobile Login Screen
+// Mobile Login Screen
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -45,7 +45,7 @@ class MyApp extends StatelessWidget {
         scaffoldBackgroundColor: const Color(0xFFFAF8F5),
       ),
       home: kIsWeb 
-          // 💻 WEB LOGIC
+          //  WEB LOGIC
           ? StreamBuilder<User?>(
               stream: FirebaseAuth.instance.authStateChanges(),
               builder: (context, snapshot) {
@@ -77,7 +77,7 @@ class AuthWrapper extends StatelessWidget {
           return const OMRDashboardScreen();
         }
         // Agar login nahi hai
-        return const MobileAuthScreen();
+        return const SplashScreen();
       },
     );
   }

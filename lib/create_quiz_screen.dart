@@ -13,7 +13,9 @@ class QuestionItem {
   QuestionItem({String question = "", List<String>? options, String correct = "A"}) {
     questionCtrl.text = question;
     if (options != null && options.length == 4) {
-      for (int i = 0; i < 4; i++) optionCtrls[i].text = options[i];
+      for (int i = 0; i < 4; i++) {
+        optionCtrls[i].text = options[i];
+      }
     }
     correctOption = correct;
   }

@@ -30,7 +30,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-       
+      ndk {
+            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))
+        } 
     }
 
     buildTypes {
@@ -40,14 +42,7 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("armeabi-v7a", "arm64-v8a")
-            isUniversalApk = false
-        }
-    }
+    
 }
 
 flutter {
